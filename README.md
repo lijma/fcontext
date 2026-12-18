@@ -2,6 +2,8 @@
 
 **Context continuity across AI agents & sessions. Team knowledge collaboration. Industrial-grade AI delivery.**
 
+> **New in 1.3 — Research library.** `fcontext research` keeps research as a citable asset: projects that cite each other like papers, pluggable research methods (built-in, workspace, user, team), and sessions that present research through fdesign. [Jump to Research Library](#research-library).
+
 [![PyPI version](https://img.shields.io/pypi/v/fcontext?style=for-the-badge)](https://pypi.org/project/fcontext/)
 [![Python](https://img.shields.io/pypi/pyversions/fcontext?style=for-the-badge)](https://pypi.org/project/fcontext/)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue?style=for-the-badge)](LICENSE)
@@ -31,6 +33,7 @@ WITH fcontext
   Session 2 (Claude):  Reads _README.md + _topics/ -> picks up work
   Session 3 (Cursor):  Knows the full project, requirements, history
   Teammate's Agent:    Imports experience pack -> instant onboarding
+  Research question:   lib search -> answers with [[citations]]; gaps -> a method
 
   Result: Continuous context. Consistent quality. Industrial output.
 ```
@@ -48,6 +51,7 @@ Your expertise — how you approach problems, what patterns you've learned, what
 - **Cross-session memory** — Topics and conclusions survive between conversations
 - **Cross-agent portability** — Switch from Copilot to Claude to Cursor without losing context
 - **Experience visualization** — Your accumulated knowledge becomes a structured, reusable asset
+- **Research that compounds** — Findings are stored once, cited like papers, and searched before anything is researched again
 
 ### For Teams & Enterprises
 
@@ -58,6 +62,7 @@ In production environments, context is fragmented: requirements live in document
 - **Team knowledge sync** — Export/import experience packs so every team member's agent shares the same domain understanding
 - **Requirements traceability** — Track stories, tasks, bugs with full evolution history — from document to delivery
 - **Compliance-ready** — All data stored locally in `.fcontext/`, no cloud dependency, fully offline capable
+- **Shared research methods** — Turn how your team researches into method packs that every workspace and agent can load
 - **Industrial-grade delivery** — Structured context + requirements tracking + document indexing = consistent, auditable AI output
 
 ---
@@ -75,6 +80,27 @@ In production environments, context is fragmented: requirements live in document
 | **Workspace Map** | Auto-generated project structure overview | `.fcontext/_workspace.map` |
 | **Living Project Summary** | AI-maintained `_README.md`, first thing every session reads | `.fcontext/_README.md` |
 | **Offline & Secure** | All data local. No cloud. No API keys. No telemetry. | `.fcontext/` |
+
+### Research Library
+
+`fcontext research` treats research as a reusable, citable asset. Three layers work together:
+
+```
+fcontext research
+├── lib       the library    search · show · import · index · check
+├── method    how to research list · show · start · new · promote
+└── session   how to present  new · list · build  (→ fdesign)
+```
+
+1. **Ask the library first.** `lib search` ranks documents by match and by how often they are cited; `lib show` lists what a document cites and what cites it. Topics take part as `[[topic/<name>]]`.
+2. **When the library cannot answer, pick a method.** `method list` shows every method with *use when* / *not for*. `method start <method> <project>` creates a project with the method's templates. All material lives inside `.fcontext/_research/<project>/research/`; `lib import` moves existing folders in.
+3. **Cite like papers.** `[[project/research/doc#Section]]` links documents; URLs form a shared bibliography; `lib index` builds the catalog and citation graph, `lib check` reports broken citations and the method's checks.
+4. **Grow your own methods.** Methods load at run time from four layers — workspace, user (`~/.fcontext`), imported experience packs, built-in — and can `extends:` another method. `method new` and `method promote` keep how you research and share it across workspaces.
+5. **Present.** A session draws on several projects; content stays in `.fcontext`, the look stays in an fdesign project, and `session build` generates the data.
+
+Built-in method: **Evidence Benchmarking** (`evidence-benchmarking`) — measure the current state against an external yardstick, item by item, with evidence for every verdict.
+
+Agents get three skills — `fcontext-research`, `fcontext-research-method`, `fcontext-research-session` — and a rule: use research only when the result will be shared or back a decision, needs evidence across sources, or is worth reusing.
 
 ### Supported Agents
 
@@ -132,6 +158,10 @@ fcontext index docs/
 
 # 4. Check status
 fcontext status
+
+# 5. (Optional) Ask the research library, or start research with a method
+fcontext research lib search <words>
+fcontext research method list
 ```
 
 That's it. Your AI agent now reads project context automatically on every session.
