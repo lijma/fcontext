@@ -13,6 +13,7 @@ graph TD
     FC --> WM["🗺️ Workspace<br/>Map"]
     FC --> LS["📝 Living<br/>Summary"]
     FC --> OS["🔒 Offline &<br/>Secure"]
+    FC --> RL["🔬 Research<br/>Library"]
 ```
 
 ---
@@ -137,6 +138,24 @@ fcontext req add "OAuth with PKCE flow" -t story
 fcontext req link STORY-003 supersedes STORY-001
 fcontext req trace STORY-003   # see full history
 ```
+
+---
+
+## Research Library
+
+Research is kept as a reusable, citable asset in `.fcontext/_research/`.
+
+- **Library** — projects are like papers: `README.md` is the abstract, `research/` the body and sources. Documents cite each other with `[[project/research/doc#Section]]`; `lib search` ranks by match and citations; `lib index` builds the catalog, citation graph and bibliography.
+- **Methods** — packs (`METHOD.md`, `checks.json`, `templates/`) loaded from workspace, user, experience and built-in layers; `extends` inherits a parent. Built-in: Evidence Benchmarking.
+- **Sessions** — present one or more projects; `session build` generates data into an fdesign project.
+
+```bash
+fcontext research lib search guardrails
+fcontext research method start evidence-benchmarking my-study
+fcontext research session new kickoff --projects my-study --fdesign site
+```
+
+See [Commands → Research](commands.md#research).
 
 ---
 
