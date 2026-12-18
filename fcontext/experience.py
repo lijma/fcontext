@@ -2,7 +2,7 @@
 
 Experience packs are read-only knowledge snapshots from other projects.
 They live in .fcontext/_experiences/<name>/ and contain _cache/, _topics/,
-and _requirements/ subdirectories, plus a _README.md describing the pack.
+_requirements/ and _research/ subdirectories, plus a _README.md describing the pack.
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from urllib.error import URLError
 from urllib.request import urlopen
 
 # Only these subdirectories are included in experience packs.
-KNOWLEDGE_DIRS = ("_cache", "_topics", "_requirements")
+KNOWLEDGE_DIRS = ("_cache", "_topics", "_requirements", "_research")
 
 # Also included in export/import (not a knowledge dir but metadata)
 README_NAME = "_README.md"
@@ -561,7 +561,7 @@ def _export_to_zip(root: Path, output: str, name: str | None = None) -> int:
 
     files = _collect_knowledge(root)
     if not files:
-        print("error: nothing to export (no files in _cache/, _topics/, _requirements/)", file=sys.stderr)
+        print("error: nothing to export (no files in _cache/, _topics/, _requirements/, _research/)", file=sys.stderr)
         return 1
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -589,7 +589,7 @@ def _export_to_git(root: Path, url: str, name: str | None = None,
 
     files = _collect_knowledge(root)
     if not files:
-        print("error: nothing to export (no files in _cache/, _topics/, _requirements/)", file=sys.stderr)
+        print("error: nothing to export (no files in _cache/, _topics/, _requirements/, _research/)", file=sys.stderr)
         return 1
 
     pack_name = name or root.name

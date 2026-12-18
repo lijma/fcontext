@@ -36,5 +36,13 @@ filterwarnings = [
 [tool.setuptools.packages.find]
 where = ["."]
 
+[tool.setuptools.package-data]
+fcontext = [
+    "builtin_methods/*/*.md",
+    "builtin_methods/*/*.json",
+    "builtin_methods/*/templates/*.md",
+    "builtin_methods/*/templates/*/*.md",
+]
+
 [tool.setuptools_scm]
 write_to = "fcontext/_version.py"
