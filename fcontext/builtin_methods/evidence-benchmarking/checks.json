@@ -1,0 +1,38 @@
+{
+  "skip": ["BRIEF.md", "glossary.md", "glossary.en.md", "README.md"],
+  "banned_words": {
+    "zh": ["差距", "缺陷", "落后", "淘汰"],
+    "en": ["gap", "gaps", "defect", "defects", "inferior"]
+  },
+  "headings": [
+    {
+      "glob": "research/part3/T*.md",
+      "zh": ["场景", "推荐做法（一句话）", "推荐做法 + 如果", "判定依据（逐格）", "一句话小结", "讨论问题", "建议的带走清单条目（供拍板）", "主持稿", "出处"],
+      "en": ["Scene", "Recommended practice (one line)", "Recommended practice + what if", "Basis for each verdict", "In one line", "Discussion questions", "Takeaway options (for the team to decide)", "Presenter script", "Sources"]
+    },
+    {
+      "glob": "research/part4/T*.md",
+      "zh": ["起点", "方向（一句话）", "方向清单", "每个方向展开", "先后关系", "畅聊问题", "主持稿", "出处"],
+      "en": ["Starting point", "Direction (one line)", "Directions", "Each direction in detail", "Order and dependencies", "Open-floor questions", "Presenter script", "Sources"]
+    }
+  ],
+  "lines": [
+    {
+      "glob": "*.md",
+      "when": "\\|\\s*[◐○]\\s*\\|",
+      "message": "◐/○ verdict has no reason in the cell"
+    },
+    {
+      "glob": "research/part3/T*.md",
+      "when": "^- [^:：]{1,30}[:：]\\s*\\**\\s*[◐○]",
+      "require": "[\\w./-]+\\.(ts|tsx|js|py|java|kt|go|swift|md|json|ya?ml|sql)(:\\d+)?|§|\\bsection\\b|第\\s*\\d+\\s*节",
+      "message": "◐/○ verdict without evidence (file:line or §)"
+    },
+    {
+      "glob": "research/part4/T*.md",
+      "when": "^\\|\\s*R\\d+\\s*\\|",
+      "require": "^\\|\\s*R\\d+\\s*\\|(?:[^|]*\\|){3}\\s*\\**\\s*(第一步|第二步|之后|Step 1|Step 2|Later)[^|]*\\|\\s*\\**\\s*(S|M|L)\\b[^|]*\\|[^|]*\\|\\s*\\**\\s*(是|否|Yes|No)",
+      "message": "direction row: order must be Step 1/Step 2/Later, size S/M/L, gate Yes/No"
+    }
+  ]
+}

@@ -12,6 +12,7 @@ Usage:
     fcontext req               Requirements management (roadmap/epic/req/task/bug)
     fcontext topic             Manage accumulated knowledge topics
     fcontext experience        Manage experience packs (import/list/remove)
+    fcontext research          Research library (lib), methods (method) and sessions (session)
 """
 
 from __future__ import annotations
@@ -321,6 +322,52 @@ def cmd_req(args: argparse.Namespace) -> int:
         return 1
 
 
+# ── research subcommands ───────────────────────────────────────────────────────
+
+
+def cmd_research(args: argparse.Namespace) -> int:
+    """Dispatch research subcommands: lib / method / session."""
+    from . import methods, research, sessions
+
+    root = _find_root(args.dir)
+    if root is None:
+        print(
+            "fatal: not an fcontext workspace (run 'fcontext init' first)",
+            file=sys.stderr,
+        )
+        return 1
+
+    area, action = args.research_area, args.research_action
+    if area == "lib":
+        if action == "index":
+            return research.lib_index(root)
+        if action == "search":
+            return research.lib_search(root, args.words, limit=args.limit)
+        if action == "show":
+            return research.lib_show(root, args.id)
+        if action == "import":
+            return research.lib_import(root, args.source, pid=args.id, title=args.title)
+        return research.check(root, args.paths or None)
+    if area == "method":
+        if action == "list":
+            return methods.method_list(root)
+        if action == "show":
+            return methods.method_show(root, args.id)
+        if action == "start":
+            return methods.method_start(root, args.method, args.project, title=args.title)
+        if action == "new":
+            return methods.method_new(
+                root, args.id, extends=args.extends, user=args.user, name=args.name, summary=args.summary
+            )
+        return methods.method_promote(root, args.id, force=args.force)
+    if action == "new":
+        projects = [p.strip() for p in args.projects.split(",") if p.strip()]
+        return sessions.session_new(root, args.sid, title=args.title, fdesign=args.fdesign, projects=projects)
+    if action == "list":
+        return sessions.session_list(root)
+    return sessions.session_build(root, args.sid)
+
+
 def _find_root(start: str) -> Path | None:
     """Walk up to find a directory containing .fcontext/."""
     current = Path(start).resolve()
@@ -573,6 +620,59 @@ def main(argv: list[str] | None = None) -> int:
     p_req_trace = req_sub.add_parser("trace", help="Trace evolution chain of an item")
     p_req_trace.add_argument("id", help="Item ID to trace")
 
+    # --- research (library / methods / sessions) ---
+    p_research = sub.add_parser(
+        "research", help="Research library (lib), methods (method) and sessions (session)"
+    )
+    p_research.add_argument("--dir", "-d", default=".", help="Workspace root (default: .)")
+    research_sub = p_research.add_subparsers(dest="research_area")
+    p_research.set_defaults(func=cmd_research, research_action=None)
+
+    p_lib = research_sub.add_parser("lib", help="Research library: index, search, show, import, check")
+    lib_sub = p_lib.add_subparsers(dest="research_action")
+    lib_sub.add_parser("index", help="Rebuild .fcontext/_research/_index (catalog, graph, sources)")
+    p_lib_search = lib_sub.add_parser("search", help="Find documents across research, sessions and topics")
+    p_lib_search.add_argument("words", nargs="+", help="Search words")
+    p_lib_search.add_argument("--limit", type=int, default=10, help="Max results (default: 10)")
+    p_lib_show = lib_sub.add_parser("show", help="A project or document: summary, citations, backlinks")
+    p_lib_show.add_argument("id", help="Project id or document id (e.g. my-project/research/T1)")
+    p_lib_import = lib_sub.add_parser("import", help="Move existing material into the library")
+    p_lib_import.add_argument("source", help="Directory to move into .fcontext/_research/<id>/research/")
+    p_lib_import.add_argument("--id", default=None, help="Project id (default: derived from the directory)")
+    p_lib_import.add_argument("--title", default=None, help="Project title")
+    p_lib_check = lib_sub.add_parser("check", help="Broken citations, method checks, zh/en alignment")
+    p_lib_check.add_argument("paths", nargs="*", help="Files or directories (default: the whole library)")
+
+    p_method = research_sub.add_parser("method", help="Research methods: list, show, start, new, promote")
+    method_sub = p_method.add_subparsers(dest="research_action")
+    method_sub.add_parser("list", help="Methods from workspace, user, experience and built-in layers")
+    p_method_show = method_sub.add_parser("show", help="Show a method card and where it resolves from")
+    p_method_show.add_argument("id", help="Method id")
+    p_method_start = method_sub.add_parser("start", help="Start a research project with a method")
+    p_method_start.add_argument("method", help="Method id (see 'method list')")
+    p_method_start.add_argument("project", help="Research project id")
+    p_method_start.add_argument("--title", default=None, help="Project title")
+    p_method_new = method_sub.add_parser("new", help="Create a method pack (workspace, or --user)")
+    p_method_new.add_argument("id", help="Method id")
+    p_method_new.add_argument("--extends", default=None, help="Inherit templates and checks from this method")
+    p_method_new.add_argument("--user", action="store_true", help="Create in ~/.fcontext (all workspaces)")
+    p_method_new.add_argument("--name", default=None, help="Display name")
+    p_method_new.add_argument("--summary", default="", help="One-line idea")
+    p_method_promote = method_sub.add_parser("promote", help="Copy a workspace method to ~/.fcontext")
+    p_method_promote.add_argument("id", help="Method id")
+    p_method_promote.add_argument("-f", "--force", action="store_true", help="Replace an existing user method")
+
+    p_session = research_sub.add_parser("session", help="Sessions that present research: new, list, build")
+    session_sub = p_session.add_subparsers(dest="research_action")
+    p_session_new = session_sub.add_parser("new", help="Create a session")
+    p_session_new.add_argument("sid", help="Session id")
+    p_session_new.add_argument("--title", default=None, help="Session title")
+    p_session_new.add_argument("--fdesign", default=None, help="fdesign project that presents it")
+    p_session_new.add_argument("--projects", default="", help="Comma-separated research projects it draws on")
+    session_sub.add_parser("list", help="List sessions")
+    p_session_build = session_sub.add_parser("build", help="Generate session data into the fdesign project")
+    p_session_build.add_argument("sid", help="Session id")
+
     args = parser.parse_args(argv)
 
     if args.command is None:
@@ -596,6 +696,14 @@ def main(argv: list[str] | None = None) -> int:
     ):
         p_exp.print_help()
         return 0
+
+    if args.command == "research":
+        if args.research_area is None:
+            p_research.print_help()
+            return 0
+        if args.research_action is None:
+            {"lib": p_lib, "method": p_method, "session": p_session}[args.research_area].print_help()
+            return 0
 
     return args.func(args)
 

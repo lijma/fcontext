@@ -29,6 +29,7 @@ For EVERY question, check these sources first:
 2. `.fcontext/_requirements/items.csv` — requirements, stories, tasks, bugs
 3. `.fcontext/_cache/` — converted binary files (PDF/DOCX/XLSX → Markdown)
 4. `.fcontext/_topics/` — accumulated analysis from previous sessions
+5. `.fcontext/_research/_index/catalog.md` — research library (projects, documents, citations)
 
 Only search code files AFTER checking these.
 
@@ -78,6 +79,7 @@ fcontext status                       # index statistics
 fcontext clean                        # clear cache
 fcontext reset                        # delete all .fcontext/ data
 fcontext topic list|show|clean        # manage topics
+fcontext research lib|method|session  # research library, methods, sessions
 ```
 """
 
@@ -111,6 +113,7 @@ This workspace uses `fcontext` CLI. The `.fcontext/` directory contains:
 - `_topics/` — accumulated analysis from previous sessions
 - `_requirements/` — requirements, stories, tasks, bugs
 - `_experiences/` — imported domain knowledge packs (read-only)
+- `_research/` — research library: projects, methods, sessions (use `fcontext research`)
 
 ## Maintaining _README.md
 
@@ -251,6 +254,109 @@ fcontext topic clean                  # remove empty topic files
 ```
 """,
     },
+    "fcontext-research": {
+        "description": (
+            "Research library and methods. Use when a question may already be answered by past research, "
+            "or when research will be shared, back a decision, need evidence across sources, or be worth "
+            "reusing (调研, 选型, 业界做法, 方案评审). Not for quick lookups or debugging."
+        ),
+        "body": """\
+# Research Library and Methods
+
+Research lives in `.fcontext/_research/`. Each project is like a paper: `README.md` is the abstract
+(frontmatter: id, title, method, status, audience, question, refs), `research/` holds the body and every
+collected source. Documents cite each other with `[[project/research/doc#Section]]`; topics are `[[topic/<name>]]`.
+
+## 1. Answer from the library first
+```
+fcontext research lib search <words>     # documents ranked by match and citations
+fcontext research lib show <id>          # summary, cites, cited-by, external sources
+```
+Answer with `[[id]]` citations. Read `.fcontext/_research/_index/catalog.md` for the whole library.
+
+## 2. When the library cannot answer
+Start research only when at least two hold: it will be shared or back a decision; it needs evidence across
+sources or systems; it is worth keeping. Otherwise answer directly.
+
+1. Tell the user what exists and what is missing.
+2. Recommend a method: `fcontext research method list` (each shows use-when / not-for); explain why it fits.
+   If none fits, say so and propose a new one (see the fcontext-research-method skill).
+3. After the user agrees: `fcontext research method start <method> <project>`, then
+   `fcontext research method show <method>` and follow its steps.
+
+## 3. While researching
+- All material goes into `.fcontext/_research/<project>/research/` — no references folder, no links outside.
+  Existing material: `fcontext research lib import <dir> --id <id>` (moves it in).
+- List what the project builds on in README `refs`; cite documents in the text; external sources as URLs.
+- Record each decision in the README log (date + one line).
+- After writing: `fcontext research lib index`, then `fcontext research lib check`.
+""",
+    },
+    "fcontext-research-method": {
+        "description": (
+            "Create or evolve a research method pack (METHOD.md, checks.json, templates) in the workspace or "
+            "user layer. Use when the user wants to keep how they researched as a reusable method."
+        ),
+        "body": """\
+# Research Methods
+
+Methods load at run time from four layers, first match wins: workspace `.fcontext/_research/_methods/`,
+user `~/.fcontext/_research/_methods/`, imported experiences, built-in.
+
+```
+fcontext research method list                       # all methods with use-when / not-for
+fcontext research method show <id>                  # card, resolution chain, templates, checks
+fcontext research method new <id> [--extends <id>]  # workspace pack (add --user for all workspaces)
+fcontext research method promote <id>               # copy a workspace method to ~/.fcontext
+```
+
+## Writing a method from real work
+1. Read the project that used the method: README log, research files, corrections, what reviewers changed.
+2. Fill `METHOD.md` frontmatter: `name`, one-line `summary`, `when`, `not_when`, `maturity` (draft → tried → stable).
+   Body: idea, theory and sources (cite), steps, outputs with fixed headings, quality checks, pitfalls.
+3. `templates/` — files copied into a new project's `research/` (`{project}` and `{date}` are filled in).
+4. `checks.json` — `skip`, `banned_words` {zh, en}, `headings` [{glob, zh, en}], `lines` [{glob, when, require, message}].
+5. Prefer `--extends` to restate only what differs from an existing method.
+6. After each real use, add pitfalls and raise `maturity` only when it held up.
+""",
+    },
+    "fcontext-research-session": {
+        "description": (
+            "Plan and present research as a session: outline, narrative, interaction per content type, built "
+            "through an fdesign project. Use when research is ready to be shared (准备 session, 分享, 汇报)."
+        ),
+        "body": """\
+# Research Sessions
+
+A session draws on one or more research projects and lives in `.fcontext/_research/_sessions/<sid>/`.
+Content stays here; the look stays in the fdesign project.
+
+```
+fcontext research session new <sid> --projects a,b --fdesign <fdesign project>
+fcontext research session list
+fcontext research session build <sid>     # data/fres-<sid>.js, locale keys, research pages → fdesign build/
+```
+
+## Plan before building
+1. `outline.md`: audience, the question, what people take away; confirm page by page (✅ 🟡 ⬜).
+2. Pick one interaction per content type, not slides:
+
+| Content | Interaction |
+|---|---|
+| Opening | one-line answer + the question + chapter list |
+| Definition | keyword anchors + is / is-not cards |
+| Story through a system | fixed module map, lit hop by hop |
+| Comparison | side by side, guess first, then reveal; click a cell for evidence |
+| Decision | fact → options side by side → pros/cons → decided or open |
+| Architecture | current / target chains |
+| Roadmap | three columns: Step 1 / Step 2 / Later |
+| Closing | back to the opening picture, every section's trace combined |
+
+3. Narrative goes in `data/*.json` with `{"zh": …, "en": …}` leaves; `session.md` lists `research` doc ids to open as sources.
+4. Before sharing: remove internal notes, presenter hints and process descriptions; "decided" holds only confirmed items;
+   walk every step; check both languages.
+""",
+    },
 }
 
 # ── Agent delivery ────────────────────────────────────────────────────────────
@@ -275,7 +381,7 @@ fcontext topic clean                  # remove empty topic files
 COPILOT_INSTRUCTIONS = """\
 ---
 name: 'fcontext'
-description: 'This workspace uses fcontext CLI. Check .fcontext/ directory before searching the codebase. Manages project structure, binary file conversion (PDF/DOCX/XLSX), requirements tracking (需求/roadmap/backlog), and session knowledge persistence.'
+description: 'This workspace uses fcontext CLI. Check .fcontext/ directory before searching the codebase. Manages project structure, binary file conversion (PDF/DOCX/XLSX), requirements tracking (需求/roadmap/backlog), session knowledge persistence, and a citable research library.'
 applyTo: '**'
 ---
 
@@ -289,6 +395,7 @@ Always check these BEFORE searching source files:
 3. `.fcontext/_requirements/` — requirements, stories, tasks (use `fcontext req` commands)
 4. `.fcontext/_cache/` — binary files converted to Markdown (use `fcontext index`)
 5. `.fcontext/_topics/` — analysis from previous sessions
+6. `.fcontext/_research/_index/catalog.md` — research library (use `fcontext research lib search`)
 
 ## Workflow Rules
 
@@ -329,6 +436,15 @@ Always check these BEFORE searching source files:
 - **Need to import domain knowledge** → run `fcontext experience import <source>` (zip/git/url)
 - **Experience pack outdated** → run `fcontext experience update [name]` to pull latest from source
 - **NEVER modify** anything under `_experiences/` — it is read-only imported knowledge
+
+### Research (fcontext research)
+- **Use it only when** at least two hold: the result will be shared or will back a decision; conclusions need evidence across several sources or systems; the topic is worth keeping for reuse. Quick lookups, debugging and one-off answers do NOT need it
+- **Question that research may already answer** → `fcontext research lib search <words>`, then `fcontext research lib show <id>`; answer with `[[id]]` citations
+- **Library cannot answer and research is worth it** → say what exists and what is missing, recommend a method from `fcontext research method list`, start only after the user agrees: `fcontext research method start <method> <project>`
+- **Research material** → always inside `.fcontext/_research/<project>/research/`; never a separate references folder, never links to outside folders; existing material → `fcontext research lib import <dir> --id <id>`
+- **Cite like papers** → `[[project/research/doc#Section]]`; after writing run `fcontext research lib index` and `fcontext research lib check`
+- **Presenting research** → `fcontext research session new <sid> --projects a,b --fdesign <project>`, outline first, then `fcontext research session build <sid>`
+- **User wants to keep how they researched** → `fcontext research method new <id> [--extends <id>]`; share across workspaces with `fcontext research method promote <id>`
 """
 
 # Rules content for agents that use a rules/ directory (claude, cursor, trae, qwen)
@@ -344,6 +460,7 @@ Always check these BEFORE searching source files:
 3. `.fcontext/_requirements/` — requirements, stories, tasks (use `fcontext req` commands)
 4. `.fcontext/_cache/` — binary files converted to Markdown (use `fcontext index`)
 5. `.fcontext/_topics/` — analysis from previous sessions
+6. `.fcontext/_research/_index/catalog.md` — research library (use `fcontext research lib search`)
 
 ## Workflow Rules
 
@@ -384,6 +501,15 @@ Always check these BEFORE searching source files:
 - **Need to import domain knowledge** → run `fcontext experience import <source>` (zip/git/url)
 - **Experience pack outdated** → run `fcontext experience update [name]` to pull latest from source
 - **NEVER modify** anything under `_experiences/` — it is read-only imported knowledge
+
+### Research (fcontext research)
+- **Use it only when** at least two hold: the result will be shared or will back a decision; conclusions need evidence across several sources or systems; the topic is worth keeping for reuse. Quick lookups, debugging and one-off answers do NOT need it
+- **Question that research may already answer** → `fcontext research lib search <words>`, then `fcontext research lib show <id>`; answer with `[[id]]` citations
+- **Library cannot answer and research is worth it** → say what exists and what is missing, recommend a method from `fcontext research method list`, start only after the user agrees: `fcontext research method start <method> <project>`
+- **Research material** → always inside `.fcontext/_research/<project>/research/`; never a separate references folder, never links to outside folders; existing material → `fcontext research lib import <dir> --id <id>`
+- **Cite like papers** → `[[project/research/doc#Section]]`; after writing run `fcontext research lib index` and `fcontext research lib check`
+- **Presenting research** → `fcontext research session new <sid> --projects a,b --fdesign <project>`, outline first, then `fcontext research session build <sid>`
+- **User wants to keep how they researched** → `fcontext research method new <id> [--extends <id>]`; share across workspaces with `fcontext research method promote <id>`
 """
 
 AGENT_CONFIGS = {
@@ -495,7 +621,7 @@ def init_workspace(root: Path, force: bool = False) -> int:
     # 2b. Create _README.md (AI maintains this summary)
     readme = ctx / "_README.md"
     if not readme.exists():
-        readme_content = f"""# {root.name}\n\nProject context summary. AI should keep this file up to date.\n\n## Knowledge Available\n\n- `_cache/` — (empty, run `fcontext index` to convert documents)\n- `_topics/` — (empty, AI writes analysis here)\n- `_requirements/` — (initialized, use `fcontext req` commands)\n\n## Key Concepts\n\n(AI: summarize the main domain concepts, business rules, and architecture as you learn them)\n"""
+        readme_content = f"""# {root.name}\n\nProject context summary. AI should keep this file up to date.\n\n## Knowledge Available\n\n- `_cache/` — (empty, run `fcontext index` to convert documents)\n- `_topics/` — (empty, AI writes analysis here)\n- `_requirements/` — (initialized, use `fcontext req` commands)\n- `_research/` — research library (use `fcontext research lib search`)\n\n## Key Concepts\n\n(AI: summarize the main domain concepts, business rules, and architecture as you learn them)\n"""
         readme.write_text(readme_content, encoding="utf-8")
         print(f"  create  {readme.relative_to(root)}")
 

@@ -152,6 +152,59 @@ Topics are plain Markdown files in `.fcontext/_topics/`. AI agents create them d
 
 ---
 
+## Research
+
+Research lives in `.fcontext/_research/`. Each project is like a paper: `README.md` is the abstract
+(frontmatter: `id`, `title`, `method`, `status`, `audience`, `question`, `refs`) and `research/` holds the body
+and every collected source. Documents cite each other with `[[project/research/doc#Section]]`; topics take part
+as `[[topic/<name>]]`; URLs form a shared bibliography.
+
+```
+.fcontext/_research/
+  _index/            catalog.md, graph.json, sources.md   (generated)
+  _methods/<id>/     workspace methods
+  _sessions/<sid>/   session.md, outline.md, data/*.json
+  <project>/         README.md, research/
+```
+
+### `fcontext research lib search <words>` / `show <id>`
+
+Search documents across research projects, sessions and topics, ranked by match and by how often they are cited.
+`show` prints a project (metadata, documents, what it cites and what cites it) or a document (summary, headings,
+citations, backlinks, external sources).
+
+### `fcontext research lib import <dir> --id <id>`
+
+Moves an existing folder into `.fcontext/_research/<id>/research/` as a `reference` project. Research material
+always lives inside the library; it is never linked from elsewhere.
+
+### `fcontext research lib index` / `check`
+
+`index` rebuilds the catalog, the citation graph and the bibliography. `check` reports broken citations, the
+project's method checks (banned words, fixed headings, line rules) and zh/en structure alignment.
+
+### `fcontext research method list|show|start|new|promote`
+
+Methods are packs (`METHOD.md`, `checks.json`, `templates/`) loaded at run time from four layers, first match
+wins: workspace `.fcontext/_research/_methods/`, user `~/.fcontext/_research/_methods/` (`$FCONTEXT_HOME`
+overrides `~/.fcontext`), imported experience packs, built-in. A pack may `extends:` another and state only
+what differs. Built-in: `evidence-benchmarking` — measure the current state against an external yardstick, item by
+item, with evidence for every verdict.
+
+```bash
+fcontext research method start evidence-benchmarking my-study
+fcontext research method new my-method --extends evidence-benchmarking
+fcontext research method promote my-method
+```
+
+### `fcontext research session new|list|build`
+
+A session presents one or more research projects. Content stays in `.fcontext`; the look stays in an fdesign
+project. `build` writes `data/fres-<sid>.js`, merges `<sid>.*` locale keys and renders cited documents into the
+fdesign project's `build/` folder.
+
+---
+
 ## Experience Packs
 
 ### `fcontext experience list`
